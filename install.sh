@@ -93,7 +93,7 @@ main() {
 
   # 1) ~/.config apps (symlinks por carpeta)
   mkdir -p "$HOME/.config"
-  for app in fastfetch hypr waybar rofi kitty yazi; do
+  for app in fastfetch hypr waybar rofi kitty wireplumber yazi; do
     if [[ -d "$DOT/.config/$app" ]]; then
       link_dir "$DOT/.config/$app" "$HOME/.config/$app"
     else

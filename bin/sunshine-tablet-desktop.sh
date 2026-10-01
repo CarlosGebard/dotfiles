@@ -9,19 +9,21 @@ PHYSICAL_MODE="${SUNSHINE_PHYSICAL_MODE:-preferred}"
 PHYSICAL_POSITION="${SUNSHINE_PHYSICAL_POSITION:-0x0}"
 PHYSICAL_SCALE="${SUNSHINE_PHYSICAL_SCALE:-auto}"
 PHYSICAL_WORKSPACE="${SUNSHINE_PHYSICAL_WORKSPACE:-1}"
+PHYSICAL_WORKSPACES="${SUNSHINE_PHYSICAL_WORKSPACES:-1 2 3}"
 
 LAPTOP_OUTPUT="${SUNSHINE_LAPTOP_OUTPUT:-eDP-1}"
 DISABLE_LAPTOP="${SUNSHINE_DISABLE_LAPTOP:-0}"
 
 TABLET_OUTPUT="${SUNSHINE_TABLET_OUTPUT:-HEADLESS-2}"
-TABLET_WIDTH="${SUNSHINE_CLIENT_WIDTH:-1280}"
-TABLET_HEIGHT="${SUNSHINE_CLIENT_HEIGHT:-720}"
+TABLET_WIDTH="${SUNSHINE_CLIENT_WIDTH:-1920}"
+TABLET_HEIGHT="${SUNSHINE_CLIENT_HEIGHT:-1080}"
 TABLET_FPS="${SUNSHINE_CLIENT_FPS:-30}"
 TABLET_MODE="${TABLET_WIDTH}x${TABLET_HEIGHT}@${TABLET_FPS}"
 TABLET_POSITION="${SUNSHINE_TABLET_POSITION:-5000x0}"
 TABLET_SCALE="${SUNSHINE_TABLET_SCALE:-1}"
-TABLET_WORKSPACES="${SUNSHINE_TABLET_WORKSPACES:-3 4}"
-TABLET_WORKSPACE="${SUNSHINE_TABLET_WORKSPACE:-3}"
+# Keep workspaces 1-3 on the physical monitor; Sunshine receives workspace 4.
+TABLET_WORKSPACES="${SUNSHINE_TABLET_WORKSPACES:-4}"
+TABLET_WORKSPACE="${SUNSHINE_TABLET_WORKSPACE:-4}"
 
 bootstrap_hyprland_env() {
   local sig
@@ -156,6 +158,21 @@ tablet_workspace_rules() {
   printf '%s\n' "$rules"
 }
 
+physical_workspace_rules() {
+  local rules=""
+  local workspace
+
+  for workspace in $PHYSICAL_WORKSPACES; do
+    if [ -z "$rules" ]; then
+      rules="keyword workspace ${workspace},monitor:${PHYSICAL_OUTPUT},default:true"
+    else
+      rules="${rules} ; keyword workspace ${workspace},monitor:${PHYSICAL_OUTPUT}"
+    fi
+  done
+
+  printf '%s\n' "$rules"
+}
+
 return_tablet_workspaces_rule() {
   local rules=""
   local workspace
@@ -176,7 +193,7 @@ tablet_on() {
 
   run_hyprctl_batch "activar monitor de tablet" "$(monitor_rules)"
   run_hyprctl_batch "asignar escritorio de tablet" \
-    "$(tablet_workspace_rules) ; keyword workspace ${PHYSICAL_WORKSPACE},monitor:${PHYSICAL_OUTPUT},default:true ; dispatch focusmonitor ${TABLET_OUTPUT} ; dispatch workspace ${TABLET_WORKSPACE} ; dispatch focusmonitor ${PHYSICAL_OUTPUT} ; dispatch workspace ${PHYSICAL_WORKSPACE}"
+    "$(physical_workspace_rules) ; $(tablet_workspace_rules) ; dispatch focusmonitor ${TABLET_OUTPUT} ; dispatch workspace ${TABLET_WORKSPACE} ; dispatch focusmonitor ${PHYSICAL_OUTPUT} ; dispatch workspace ${PHYSICAL_WORKSPACE}"
 
   notify_info "Tablet activa en ${TABLET_OUTPUT} con workspace ${TABLET_WORKSPACE}"
 }

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+unset PYTHONPATH
+unset PYTHONHOME
+exec "/home/carlos/.hermes/hermes-agent/venv/bin/python" "/home/carlos/.hermes/hermes-agent/run_agent.py" "$@"

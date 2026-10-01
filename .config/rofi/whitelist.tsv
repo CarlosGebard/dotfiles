@@ -2,9 +2,8 @@
 10	Neovim	nvim
 20	Bluetuith	bluetuith
 30	Wiremix	wiremix
-40	ChatGPT Desktop	ChatGPT
+40	Codex	cmd:chatgpt
 50	Zotero	zotero
-60	Spotify	cmd:flatpak run com.spotify.Client
 70	Bitwarden	bitwarden
 80	Helium	helium
 
@@ -14,7 +13,7 @@
 110	Disk Usage Analyzer	org.gnome.baobab
 
 140	Kid3	org.kde.kid3
-150	Legcord	legcord
+150	Legcord	cmd:legcord
 160	mpv	mpv
 170	ncmpcpp	cmd:kitty -e ncmpcpp
 180	OBS Studio	com.obsproject.Studio

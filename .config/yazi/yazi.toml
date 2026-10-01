@@ -1,4 +1,4 @@
-[manager]
+[mgr]
 show_hidden = false
 title_format = ""
 [opener]
@@ -6,7 +6,7 @@ edit = [
 	{ run = 'nvim "$@"', block = true, desc = "nvim" }
 ]
 pdf = [
-	{ run = 'zathura "$@"', orphan = true, desc = "Zathura (Background)" }
+	{ run = 'zathura %s', orphan = true, desc = "Zathura (Background)" }
 ]
 image = [
 	{ run = 'imv "$@"', orphan = true, desc = "imv (Background)" }
@@ -25,5 +25,4 @@ rules = [
   { mime = "image/png", use = "image" },
   { mime = "image/jpeg", use = "image" }
 ]
-[mgr]
 ratio = [1, 1, 3]

@@ -74,7 +74,7 @@ fi
 case "$choice" in
 "Pantalla Principal")
   apply_layout "$choice" \
-    "eDP-1,2560x1440@60,0x0,1.25" \
+    "eDP-1,3840x2160@60,0x0,2" \
     "DP-2,disable"
   ;;
 
