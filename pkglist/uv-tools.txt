@@ -1,0 +1,4 @@
+# tool\trequirements
+browser-use	browser-use
+pgcli	pgcli
+visidata	visidata, pyarrow, openpyxl

@@ -13,7 +13,7 @@ sunshine-tablet-desktop.sh on
 Por defecto crea o activa:
 
 - monitor fisico: monitor enfocado actual, modo `preferred`, escala `auto`, workspaces `1`, `2` y `3`
-- monitor de tablet: `HEADLESS-2`, `1920x1080@30`, workspace `4`
+- monitor de tablet: `HEADLESS-2`, `1280x720@30`, workspace `4`
 - pantalla de laptop: no se desactiva salvo que se use `SUNSHINE_DISABLE_LAPTOP=1`
 
 Sunshine debe estar configurado para capturar la pantalla `HEADLESS-2`.

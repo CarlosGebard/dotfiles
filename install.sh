@@ -62,9 +62,14 @@ link_file() {
 
 gen_pkglist() {
   mkdir -p "$DOT/pkglist"
-  pacman -Qqe >"$DOT/pkglist/pacman.txt"
-  pacman -Qqem >"$DOT/pkglist/aur.txt"
-  say "  ✓ pkglist actualizado: pkglist/pacman.txt y pkglist/aur.txt"
+  pacman -Qqen | sort >"$DOT/pkglist/pacman.txt"
+  pacman -Qqem | sort >"$DOT/pkglist/aur.txt"
+
+  if command -v flatpak >/dev/null 2>&1; then
+    flatpak list --app --columns=application | sort >"$DOT/pkglist/flatpak.txt"
+  fi
+
+  say "  ✓ pkglist actualizado: pacman, aur y flatpak"
 }
 
 install_tpm() {
@@ -93,7 +98,7 @@ main() {
 
   # 1) ~/.config apps (symlinks por carpeta)
   mkdir -p "$HOME/.config"
-  for app in fastfetch hypr waybar rofi kitty wireplumber yazi; do
+  for app in cava fastfetch hypr quickshell waybar rofi kitty wireplumber yazi; do
     if [[ -d "$DOT/.config/$app" ]]; then
       link_dir "$DOT/.config/$app" "$HOME/.config/$app"
     else
@@ -117,7 +122,7 @@ main() {
     say "  ! omitido (no existe): $DOT/home/.tmux.conf"
   fi
 
-  # 4) Package lists (pacman + aur) si pacman está disponible
+  # 4) Package lists (pacman, AUR y Flatpak) si pacman está disponible
   if command -v pacman >/dev/null 2>&1; then
     gen_pkglist
   else

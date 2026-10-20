@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+# Adapted for this dotfiles setup from rhythmcreative/hyprland (GPL-3.0-or-later).
+# Source: https://github.com/rhythmcreative/hyprland
+
+import json
+import re
+import subprocess
+import sys
+
+
+def output(args):
+    try:
+        return subprocess.run(args, capture_output=True, text=True, timeout=8).stdout
+    except Exception:
+        return ""
+
+
+def devices(section, stop_sections, icon):
+    result = []
+    in_section = False
+    for line in output(["wpctl", "status"]).splitlines():
+        if section in line:
+            in_section = True
+            continue
+        if in_section and any(stop in line for stop in stop_sections):
+            break
+        if not in_section:
+            continue
+        match = re.search(r"([*]?)\s*(\d+)\.\s+(.*?)\s*\[vol:\s*([\d.]+).*?\]", line)
+        if not match:
+            continue
+        name = match.group(3).strip()
+        lowered = name.lower()
+        device_icon = icon
+        if "headphone" in lowered or "headset" in lowered:
+            device_icon = "󰋋"
+        elif "bluetooth" in lowered:
+            device_icon = "󰂯"
+        elif "hdmi" in lowered or "displayport" in lowered:
+            device_icon = "󰍹"
+        elif "usb" in lowered or "webcam" in lowered or "unitek" in lowered:
+            device_icon = "󰕓"
+        result.append({
+            "id": match.group(2), "name": name, "active": match.group(1) == "*",
+            "volume": int(round(float(match.group(4)) * 100)), "icon": device_icon,
+        })
+    return result
+
+
+def sinks():
+    return devices("Sinks:", ("Sources:", "Filters:", "Streams:"), "󰓃")
+
+
+def sources():
+    return devices("Sources:", ("Filters:", "Streams:"), "󰍬")
+
+
+def apps():
+    result = []
+    current = None
+    for raw in output(["pactl", "list", "sink-inputs"]).splitlines():
+        line = raw.strip()
+        if line.startswith("Sink Input #"):
+            if current:
+                result.append(current)
+            current = {"id": line.split("#", 1)[1], "name": "Audio app", "volume": 100, "muted": False}
+        elif current and line.startswith("Volume:"):
+            match = re.search(r"/\s*(\d+)%\s*/", line)
+            if match:
+                current["volume"] = int(match.group(1))
+        elif current and "application.name =" in line:
+            current["name"] = line.split("=", 1)[1].strip().strip('"')
+        elif current and line.startswith("Mute:"):
+            current["muted"] = line.endswith("yes")
+    if current:
+        result.append(current)
+    return result
+
+
+def main():
+    command = sys.argv[1] if len(sys.argv) > 1 else "sinks"
+    if command == "sinks":
+        print(json.dumps(sinks()))
+    elif command == "sources":
+        print(json.dumps(sources()))
+    elif command == "apps":
+        print(json.dumps(apps()))
+    elif command in ("set", "set-input") and len(sys.argv) == 3:
+        changed = subprocess.run(["wpctl", "set-default", sys.argv[2]], capture_output=True, text=True)
+        if changed.returncode == 0 and command == "set":
+            for line in output(["pactl", "list", "short", "sink-inputs"]).splitlines():
+                stream_id = line.split("\t", 1)[0]
+                if stream_id.isdigit():
+                    subprocess.run(["pactl", "move-sink-input", stream_id, "@DEFAULT_SINK@"], capture_output=True, text=True)
+        print(json.dumps({
+            "status": "ok" if changed.returncode == 0 else "error",
+            "message": changed.stderr.strip() or changed.stdout.strip(),
+        }))
+    elif command == "volume" and len(sys.argv) == 4:
+        changed = subprocess.run(["wpctl", "set-volume", sys.argv[2], sys.argv[3] + "%"], capture_output=True, text=True)
+        print(json.dumps({"status": "ok" if changed.returncode == 0 else "error", "message": changed.stderr.strip()}))
+    elif command == "app-volume" and len(sys.argv) == 4:
+        subprocess.run(["pactl", "set-sink-input-volume", sys.argv[2], sys.argv[3] + "%"], check=False)
+        print(json.dumps({"status": "ok"}))
+    elif command == "app-mute" and len(sys.argv) == 3:
+        subprocess.run(["pactl", "set-sink-input-mute", sys.argv[2], "toggle"], check=False)
+        print(json.dumps({"status": "ok"}))
+    else:
+        print(json.dumps({"status": "error", "message": "invalid command"}))
+
+
+if __name__ == "__main__":
+    main()

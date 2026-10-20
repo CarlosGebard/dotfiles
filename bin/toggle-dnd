@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Adapted for this dotfiles setup from rhythmcreative/hyprland (GPL-3.0-or-later).
+# Source: https://github.com/rhythmcreative/hyprland
+set -euo pipefail
+
+state_file="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/dotfiles-island-dnd"
+action="${1:-toggle}"
+
+set_state() {
+    local target="$1"
+    if command -v swaync-client >/dev/null 2>&1 && pgrep -x swaync >/dev/null 2>&1; then
+        if [[ "$target" == "on" ]]; then
+            timeout 2 swaync-client -dn >/dev/null 2>&1 || true
+        else
+            timeout 2 swaync-client -df >/dev/null 2>&1 || true
+        fi
+    fi
+    if [[ "$target" == "on" ]]; then touch "$state_file"; else rm -f "$state_file"; fi
+    printf '%s\n' "$target"
+}
+
+case "$action" in
+    status) [[ -f "$state_file" ]] && echo on || echo off ;;
+    on) set_state on ;;
+    off) set_state off ;;
+    toggle) [[ -f "$state_file" ]] && set_state off || set_state on ;;
+    *) echo "invalid action" >&2; exit 2 ;;
+esac

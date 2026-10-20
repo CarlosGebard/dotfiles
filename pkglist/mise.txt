@@ -1,0 +1,13 @@
+# tool\tinstalled version\tactive
+ansible	9.13.0	yes
+elixir	1.19.5-otp-28	no
+erlang	28.4.1	no
+github:anomalyco/opencode	1.4.6	yes
+go	1.22.12	yes
+java	21.0.2	yes
+node	24.14.1	yes
+opentofu	1.12.1	yes
+python	3.12.13	yes
+terraform	1.8.5	no
+terraform	1.15.5	yes
+uv	0.11.14	yes

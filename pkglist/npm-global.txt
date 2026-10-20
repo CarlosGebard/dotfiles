@@ -1,0 +1,5 @@
+@arizeai/phoenix-cli@1.10.3
+@github/copilot@1.0.40
+@openai/codex@0.163.0
+corepack@0.34.6
+npm@11.11.0

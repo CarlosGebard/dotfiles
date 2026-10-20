@@ -24,6 +24,8 @@ get_icon_from_desktop() {
 # ---------- EJECUCIÓN (NO BLOQUEA ROFI) ----------
 if [[ $# -gt 0 ]]; then
   label="$1"
+  LOG="${XDG_CACHE_HOME:-$HOME/.cache}/rofi-whitelist.log"
+  mkdir -p "$(dirname "$LOG")"
 
   # TSV ahora es: PRIO<TAB>LABEL<TAB>TARGET
   target="$(awk -F'\t' -v k="$label" '$2==k {print $3; exit}' "$LIST" || true)"
@@ -34,10 +36,12 @@ if [[ $# -gt 0 ]]; then
 
   case "$target" in
     cmd:*)
-      setsid bash -lc "${target#cmd:}" >/dev/null 2>&1 &
+      printf '[%s] %s -> %s\n' "$(date -Is)" "$label" "${target#cmd:}" >>"$LOG"
+      setsid bash -lc "${target#cmd:}" >>"$LOG" 2>&1 &
       ;;
     *)
-      setsid gtk-launch "$target" >/dev/null 2>&1 &
+      printf '[%s] %s -> gtk-launch %s\n' "$(date -Is)" "$label" "$target" >>"$LOG"
+      setsid gtk-launch "$target" >>"$LOG" 2>&1 &
       ;;
   esac
 
@@ -52,7 +56,25 @@ sort -n -t $'\t' -k1,1 "$LIST" | while IFS=$'\t' read -r prio label target; do
 icon=""
 case "$target" in
   # --- overrides explícitos ---
-  cmd:flatpak\ run\ com.spotify.Client)
+  cmd:chatgpt)
+    icon="chatgpt"
+    ;;
+  helium)
+    icon="$HOME/.config/rofi/icons/helium-browser.svg"
+    ;;
+  obsidian)
+    icon="$HOME/.config/rofi/icons/obsidian.svg"
+    ;;
+  kitty)
+    icon="$HOME/.config/rofi/icons/kitty.png"
+    ;;
+  nvim)
+    icon="$HOME/.config/rofi/icons/neovim.svg"
+    ;;
+  legcord|cmd:legcord)
+    icon="discord"
+    ;;
+  cmd:flatpak\ run\ com.spotify.Client|cmd:myx|cmd:kitty\ -e\ myx)
     icon="spotify"
     ;;
   cmd:btop|cmd:btop\ *)

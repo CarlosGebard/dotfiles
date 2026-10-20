@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+mode="${1:-screen}"
+dest_dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+mkdir -p "$dest_dir"
+target="$dest_dir/screenshot_$(date +%Y%m%d_%H%M%S).png"
+
+if ! command -v grim >/dev/null 2>&1; then
+    notify-send -a "Dynamic Island" "Screenshot unavailable" "grim is not installed" 2>/dev/null || true
+    exit 1
+fi
+
+if [[ "$mode" == "region" ]]; then
+    if ! command -v slurp >/dev/null 2>&1; then
+        notify-send -a "Dynamic Island" "Region capture unavailable" "slurp is not installed" 2>/dev/null || true
+        exit 1
+    fi
+    geometry="$(slurp)"
+    [[ -n "$geometry" ]] || exit 0
+    grim -g "$geometry" "$target"
+else
+    grim "$target"
+fi
+
+if command -v wl-copy >/dev/null 2>&1; then wl-copy < "$target"; fi
+notify-send -a "Dynamic Island" "Screenshot saved" "$target" 2>/dev/null || true

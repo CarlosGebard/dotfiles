@@ -2,23 +2,27 @@
     "label": "logout",
     "action": "hyprctl dispatch exit",
     "text": "Logout",
-    "keybind": "e"
+    "keybind": "e",
+    "height": 0.1
 }
 {
     "label": "suspend",
     "action": "systemctl suspend",
     "text": "Suspend",
-    "keybind": "s"
+    "keybind": "s",
+    "height": 0.1
 }
 {
     "label": "reboot",
     "action": "systemctl reboot",
     "text": "Reboot",
-    "keybind": "r"
+    "keybind": "r",
+    "height": 0.1
 }
 {
     "label": "shutdown",
     "action": "systemctl poweroff",
     "text": "Shutdown",
-    "keybind": "p"
+    "keybind": "p",
+    "height": 0.1
 }

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-DOT="$HOME/dotfiles/sddm"
+DOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "▶ Instalando tema SDDM..."
 sudo cp -r $DOT/themes/* /usr/share/sddm/themes/

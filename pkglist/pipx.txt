@@ -1,0 +1,2 @@
+huggingface-hub[cli]==1.23.0
+platformio==6.1.19

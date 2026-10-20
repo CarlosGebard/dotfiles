@@ -1,0 +1,11 @@
+[1;32mDEBUG [0m]: Welcome to hyprpaper!
+built from commit  ()
+[1;32mDEBUG [0m]: Found 1 output(s)
+[1;31mERR [0m]: targetChanged but  has no output?
+
+==========================================================================================
+ASSERTION FAILED! 
+
+[core] Disconnected from pollfd id 0
+
+at: line 367 in Backend.cpp[HT] Assertion failed!

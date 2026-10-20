@@ -1,21 +1,13 @@
 
-10	Neovim	nvim
-20	Bluetuith	bluetuith
-30	Wiremix	wiremix
+10	Helium	helium
+20	Obsidian	obsidian
+30	Myx	cmd:kitty -e myx
 40	Codex	cmd:chatgpt
-50	Zotero	zotero
-70	Bitwarden	bitwarden
-80	Helium	helium
-
-90	Obsidian	obsidian
-100	Kitty	kitty
-
-110	Disk Usage Analyzer	org.gnome.baobab
-
-140	Kid3	org.kde.kid3
-150	Legcord	cmd:legcord
-160	mpv	mpv
-170	ncmpcpp	cmd:kitty -e ncmpcpp
-180	OBS Studio	com.obsproject.Studio
-190	Piper	org.freedesktop.Piper
-200	Postman	postman
+50	Kitty	kitty
+60	Legcord	legcord
+70	OBS Studio	com.obsproject.Studio
+80	Zotero	zotero
+90	Neovim	nvim
+100	Disk Usage Analyzer	org.gnome.baobab
+110	Kid3	org.kde.kid3
+120	Postman	postman

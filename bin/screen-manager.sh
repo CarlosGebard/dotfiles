@@ -61,11 +61,24 @@ options=(
   "Segunda Pantalla 4K"
   "UltraWide"
   "Extendido"
-  "Stream"
   "Duplicado"
 )
 
-choice=$(printf '%s\n' "${options[@]}" | rofi -dmenu -p "Pantallas:")
+icons=(
+  "video-display"
+  "video-display"
+  "video-display"
+  "video-display"
+  "video-display"
+  "view-dual"
+  "view-dual"
+)
+
+choice=$(
+  for index in "${!options[@]}"; do
+    printf '%s\0icon\x1f%s\n' "${options[$index]}" "${icons[$index]}"
+  done | rofi -dmenu -show-icons -p "Pantallas:"
+)
 
 if [ $? -ne 0 ] || [ -z "${choice:-}" ]; then
   exit 0
@@ -106,12 +119,6 @@ case "$choice" in
   apply_layout "$choice" \
     "eDP-1,1920x1080@60,0x0,1" \
     "DP-2,1920x1080@60,5000x0,1"
-  ;;
-
-"Stream")
-  apply_layout "$choice" \
-    "eDP-1,1280x720@60,0x0,1" \
-    "HDMI-A-1,1920x1080@60,5000x0,1"
   ;;
 
 "Duplicado")

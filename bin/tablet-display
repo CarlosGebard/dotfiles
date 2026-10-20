@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Start or stop a USB-only virtual display for the SM-T590 tablet.
+set -euo pipefail
+
+output_name="tablet"
+laptop_output="eDP-1"
+resolution="1920x1200@60"
+# Put the tablet above the physical monitor. Horizontal pointer movement stays
+# on DP-2, while the tablet remains reachable through workspace 4.
+position="0x-1200"
+port="5900"
+runtime_dir="${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is required}"
+pidfile="$runtime_dir/tablet-wayvnc.pid"
+logfile="$runtime_dir/tablet-wayvnc.log"
+clock_component="cl.carlos.tabletclock/.ClockActivity"
+
+is_output_present() {
+  hyprctl monitors -j | grep -Fq "\"name\": \"$output_name\""
+}
+
+is_server_running() {
+  [[ -f "$pidfile" ]] && kill -0 "$(<"$pidfile")" 2>/dev/null
+}
+
+physical_monitor() {
+  hyprctl monitors -j | jq -r --arg output "$output_name" \
+    '.[] | select(.name != $output) | .name' | head -n 1
+}
+
+active_workspace() {
+  hyprctl activeworkspace -j | jq -r '.name'
+}
+
+disable_laptop_output() {
+  hyprctl keyword monitor "$laptop_output,disable"
+}
+
+launch_clock() {
+  adb shell am start -n "$clock_component" >/dev/null 2>&1 || true
+}
+
+start() {
+  adb get-state | grep -qx device || {
+    echo "No authorized Android device found via ADB." >&2
+    exit 1
+  }
+
+  disable_laptop_output
+
+  if ! is_output_present; then
+    hyprctl output create headless "$output_name"
+    sleep 0.2
+  fi
+  hyprctl keyword monitor "$output_name,$resolution,$position,1"
+  adb reverse "tcp:$port" "tcp:$port"
+
+  if is_server_running; then
+    echo "Tablet display is already running."
+    exit 0
+  fi
+
+  nohup wayvnc -o "$output_name" -f 30 127.0.0.1 "$port" >"$logfile" 2>&1 < /dev/null &
+  echo $! >"$pidfile"
+  sleep 0.5
+  kill -0 "$(<"$pidfile")" 2>/dev/null || {
+    cat "$logfile" >&2
+    rm -f "$pidfile"
+    exit 1
+  }
+
+  # Workspace 4 is reserved for the tablet. Return to the workspace the user
+  # was using so starting the display does not interrupt their current work.
+  local previous_workspace
+  previous_workspace="$(active_workspace)"
+  hyprctl dispatch workspace 4
+  hyprctl dispatch moveworkspacetomonitor 4 "$output_name"
+  hyprctl dispatch workspace "$previous_workspace"
+
+  echo "Tablet display ready on workspace 4: open AVNC and connect to 127.0.0.1:$port"
+}
+
+stop() {
+  local monitor
+  monitor="$(physical_monitor)"
+  if [[ -n "$monitor" ]]; then
+    hyprctl dispatch moveworkspacetomonitor 4 "$monitor" 2>/dev/null || true
+  fi
+  if [[ -f "$pidfile" ]]; then
+    kill "$(<"$pidfile")" 2>/dev/null || true
+    rm -f "$pidfile"
+  fi
+  adb reverse --remove "tcp:$port" 2>/dev/null || true
+  hyprctl output remove "$output_name" 2>/dev/null || true
+  disable_laptop_output
+  launch_clock
+  echo "Tablet display stopped."
+}
+
+toggle() {
+  if is_output_present || is_server_running; then
+    stop
+  else
+    start
+  fi
+}
+
+case "${1:-}" in
+  start) start ;;
+  stop) stop ;;
+  toggle) toggle ;;
+  *) echo "Usage: $(basename "$0") {start|stop|toggle}" >&2; exit 2 ;;
+esac
