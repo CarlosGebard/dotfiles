@@ -733,6 +733,12 @@ ShellRoot {
             soloistCommand("set_shuffle", { enabled: soloistShuffle })
     }
 
+    function capturePlayer() {
+        if (captureProcess.running)
+            return
+        captureProcess.running = true
+    }
+
     function playPlaylist(uri, name) {
         if (uri === "")
             return
@@ -902,6 +908,12 @@ ShellRoot {
         command: ["bash", "-c", "t=\"$XDG_RUNTIME_DIR/spotify-island-token.json\"; test -r \"$t\" || exit 42; curl -fsS --connect-timeout 4 --max-time 8 -H \"Authorization: Bearer $(jq -r .access_token \"$t\")\" https://api.spotify.com/v1/me", "me"]
         stdout: StdioCollector { onStreamFinished: { try { root.spotifyUserId = JSON.parse(text).id || "" } catch (error) { root.spotifyUserId = "" } if (root.pendingLikedPlay && root.spotifyUserId !== "") { root.pendingLikedPlay = false; root.playLikedSongs() } } }
         onExited: code => { if (code !== 0 && root.pendingLikedPlay) { root.pendingLikedPlay = false; root.showSoloistToast("No se pudo preparar tus canciones favoritas") } }
+    }
+
+    Process {
+        id: captureProcess
+        command: ["bash", "-c", "d=\"${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots\"; mkdir -p \"$d\" && grim -t png \"$d/soloist_$(date +%Y%m%d_%H%M%S).png\""]
+        onExited: code => root.showSoloistToast(code === 0 ? "Captura guardada en Pictures/Screenshots" : "No se pudo guardar la captura")
     }
 
     Process {
@@ -1448,6 +1460,12 @@ ShellRoot {
             FocusScope {
                 anchors.fill: parent
                 focus: soloistDrawer.open && !soloistDrawer.compact
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Print) {
+                        root.capturePlayer()
+                        event.accepted = true
+                    }
+                }
                 Keys.onEscapePressed: {
                     if (soloistDrawer.theater)
                         soloistDrawer.theater = false
