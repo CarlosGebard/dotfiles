@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Compatibility entry point. Use desktop-logout for new bindings.
+exec "$(dirname "$0")/desktop-logout" "$@"

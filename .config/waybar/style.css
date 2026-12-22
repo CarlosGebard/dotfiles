@@ -78,17 +78,6 @@ window#waybar.hidden {
 	color: @wb_foreground;
 	background: @wb_transparent;
 }
-#custom-island {
-	margin-top: 6px;
-	margin-left: 8px;
-	padding-left: 10px;
-	padding-right: 10px;
-	margin-bottom: 6px;
-	font-size: 14px;
-	font-weight: bold;
-	color: @wb_accent;
-	background: @wb_transparent;
-}
 #battery {
 	margin-top: 6px;
 	margin-left: 8px;
@@ -244,8 +233,8 @@ window#waybar.hidden {
 
 #custom-habit_timer {
 	margin: 6px 0 6px 8px;
-	padding-left: 10px;
-	padding-right: 10px;
+	padding: 0;
+	min-width: 8px;
 	border-radius: 0px;
 	font-size: 14px;
 	font-weight: bold;
@@ -253,11 +242,11 @@ window#waybar.hidden {
 }
 
 #custom-habit_timer.active {
-	color: #a6e3a1;
+	color: #ffffff;
 }
 
 #custom-habit_timer.inactive {
-	color: @wb_foreground;
+	color: transparent;
 }
 
 #custom-media {

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_path="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/desktop-shell/island"
+legacy_config_path="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/dotfiles-island"
+runtime_dir="${XDG_RUNTIME_DIR:-/tmp}"
+log_file="$runtime_dir/dotfiles-island.log"
+
+if ! command -v quickshell >/dev/null 2>&1; then
+    printf '%s\n' "desktop-island: quickshell is not installed" >&2
+    exit 1
+fi
+
+# Avoid a second Island when this migration follows a running legacy root.
+quickshell kill --any-display --path "$legacy_config_path" >/dev/null 2>&1 || true
+exec quickshell --no-duplicate --path "$config_path" >>"$log_file" 2>&1

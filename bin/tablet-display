@@ -6,7 +6,7 @@ output_name="tablet"
 laptop_output="eDP-1"
 resolution="1920x1200@60"
 # Put the tablet above the physical monitor. Horizontal pointer movement stays
-# on DP-2, while the tablet remains reachable through workspace 4.
+# on the active physical output, while the tablet remains reachable through workspace 4.
 position="0x-1200"
 port="5900"
 runtime_dir="${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is required}"

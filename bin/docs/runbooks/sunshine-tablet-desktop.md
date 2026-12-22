@@ -38,7 +38,7 @@ sunshine-tablet-desktop.sh status
 SUNSHINE_CLIENT_WIDTH=2560 SUNSHINE_CLIENT_HEIGHT=1600 sunshine-tablet-desktop.sh on
 SUNSHINE_TABLET_WORKSPACES="4 5" SUNSHINE_TABLET_WORKSPACE=4 sunshine-tablet-desktop.sh on
 SUNSHINE_PHYSICAL_WORKSPACES="1 2 3" sunshine-tablet-desktop.sh on
-SUNSHINE_PHYSICAL_OUTPUT=DP-2 sunshine-tablet-desktop.sh on
+SUNSHINE_PHYSICAL_OUTPUT=<salida-fisica> sunshine-tablet-desktop.sh on
 SUNSHINE_DISABLE_LAPTOP=0 sunshine-tablet-desktop.sh on
 ```
 

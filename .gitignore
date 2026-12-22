@@ -1,2 +1,9 @@
 bin/uv
 bin/uvx
+
+# Experimentos locales: binarios, datos de sesión y secretos
+experiments/.env
+experiments/soloist
+experiments/soloist_release_x86_64.tar
+bin/__pycache__/
+bin/tunnel-client

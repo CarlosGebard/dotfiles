@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+set -a
+source /home/carlos/dotfiles/experiments/.env
+set +a
+exec /home/carlos/dotfiles/bin/spotify-token-daemon.py "$@"

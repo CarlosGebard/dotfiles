@@ -1,37 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-config_path="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/dotfiles-island"
-log_file="${XDG_RUNTIME_DIR:-/tmp}/dotfiles-island.log"
-active_monitor="$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused == true) | .name' | head -n1)"
-active_monitor="${active_monitor:-all}"
-
-toggle() {
-    result="$(quickshell ipc --any-display --path "$config_path" call island toggle "$active_monitor" 2>&1)" || return 1
-    [[ "$result" != *"ERROR quickshell.ipc"* ]] || return 1
-    [[ "$result" != *"No running instances"* ]] || return 1
-}
-
-if toggle; then
-    printf '%s\n' "Dynamic Island: ${result:-toggled} on $active_monitor"
-    quickshell ipc --any-display --path "$config_path" call island state "$active_monitor" 2>/dev/null || true
-    exit 0
-fi
-
-"${XDG_BIN_HOME:-$HOME/.local/bin}/quickshell-island" >/dev/null 2>&1 &
-
-for _ in {1..20}; do
-    sleep 0.1
-    if toggle; then
-        printf '%s\n' "Dynamic Island: ${result:-toggled} on $active_monitor"
-        quickshell ipc --any-display --path "$config_path" call island state "$active_monitor" 2>/dev/null || true
-        exit 0
-    fi
-done
-
-printf '%s\n' "toggle-island: Quickshell did not become ready" >&2
-if [[ -r "$log_file" ]]; then
-    printf '%s\n' "--- $log_file ---" >&2
-    tail -n 80 "$log_file" >&2
-fi
-exit 1
+# Compatibility entry point. Use desktop-island-toggle for new bindings.
+exec "$(dirname "$0")/desktop-island-toggle" "$@"

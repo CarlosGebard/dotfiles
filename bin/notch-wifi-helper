@@ -71,6 +71,20 @@ def wifi_enabled():
         return False
 
 
+def wifi_summary():
+    name = ""
+    try:
+        result = run(["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device"])
+        for line in result.stdout.splitlines():
+            parts = re.split(r"(?<!\\):", line)
+            if len(parts) >= 3 and unescape(parts[0]) == "wifi" and unescape(parts[1]) == "connected":
+                name = unescape(parts[2])
+                break
+    except Exception:
+        pass
+    return {"enabled": wifi_enabled(), "name": name}
+
+
 def connect(ssid, password):
     profile = saved_profiles().get(ssid)
     args = ["nmcli", "connection", "up", "uuid", profile] if profile and not password else ["nmcli", "device", "wifi", "connect", ssid]
@@ -110,6 +124,8 @@ def main():
         print(json.dumps(networks(rescan=True)))
     elif command == "status":
         print(json.dumps({"enabled": wifi_enabled(), "networks": networks()}))
+    elif command == "summary":
+        print(json.dumps(wifi_summary()))
     elif command == "toggle":
         enabled = not wifi_enabled()
         result = run(["nmcli", "radio", "wifi", "on" if enabled else "off"])

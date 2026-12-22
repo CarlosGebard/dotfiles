@@ -1,0 +1,5 @@
+# Soloist stores device identity and Spotify Connect session data here.
+.soloist/
+
+# Local CMake build output.
+build/

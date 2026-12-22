@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Compatibility entry point. Use media-center for new bindings.
+exec "$(dirname "$0")/media-center" "$@"

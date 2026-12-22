@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_path="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/desktop-shell/logout-panel"
+legacy_config_path="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/logout-panel"
+log_file="${XDG_RUNTIME_DIR:-/tmp}/quickshell-logout-panel.log"
+
+toggle() {
+    local result
+    result="$(quickshell ipc --any-display --path "$config_path" call logout-panel toggle 2>&1)" || return 1
+    [[ "$result" != *"No running instances"* ]] || return 1
+    [[ "$result" != *"Dead instances"* ]] || return 1
+    printf '%s\n' "Logout panel: $result"
+}
+
+if toggle; then
+    exit 0
+fi
+
+quickshell kill --any-display --path "$legacy_config_path" >/dev/null 2>&1 || true
+quickshell --no-duplicate --path "$config_path" >>"$log_file" 2>&1 &
+for _ in {1..30}; do
+    sleep 0.1
+    if toggle; then
+        exit 0
+    fi
+done
+
+printf '%s\n' "desktop-logout: Quickshell did not become ready" >&2
+if [[ -r "$log_file" ]]; then
+    tail -n 80 "$log_file" >&2
+fi
+exit 1

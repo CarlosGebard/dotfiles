@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# OAuth consent is intentionally interactive: Spotify opens the browser and
+# writes a new refresh token to the user's session keyring. Once that succeeds,
+# resume the normal background renewal service.
+systemd-run --user --wait --collect --quiet --property=RuntimeMaxSec=180 \
+    "$HOME/.local/bin/spotify-token-daemon" --authorize --once
+systemctl --user restart spotify-token-daemon.service
+
+# The Connect player has its own persistent Spotify session. A failed login
+# during boot can leave its process running but unable to accept commands.
+data_dir="$HOME/dotfiles/experiments/soloist-qml/.soloist/live-data"
+player_logged_in() {
+    local status
+    status=$(soloist ctl status -D "$data_dir" 2>/dev/null) || return 1
+    [[ "$status" == *"logged in: yes"* ]]
+}
+
+if ! player_logged_in; then
+    systemctl --user restart soloist.service || exit 3
+    for ((attempt=0; attempt<15; attempt++)); do
+        if player_logged_in; then
+            exit 0
+        fi
+        sleep 1
+    done
+    exit 3
+fi

@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh Spotify Web API token for Soloist Island
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/spotify-token-daemon --refresh-only
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

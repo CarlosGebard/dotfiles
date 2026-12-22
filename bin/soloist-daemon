@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_dir="$HOME/dotfiles"
+env_file="$repo_dir/experiments/.env"
+data_dir="$repo_dir/experiments/soloist-qml/.soloist/live-data"
+cache_dir="$repo_dir/experiments/soloist-qml/.soloist/cache"
+
+if [[ ! -r "$env_file" ]]; then
+    printf '%s\n' "soloist-daemon: missing $env_file" >&2
+    exit 1
+fi
+
+set -a
+source "$env_file"
+set +a
+
+exec soloist \
+    --device-name "Soloist QML Demo" \
+    --api-key "$SOLOIST_API_KEY" \
+    --data-dir "$data_dir" \
+    --cache-dir "$cache_dir" \
+    --ws 127.0.0.1:0

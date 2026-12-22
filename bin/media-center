@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_path="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/desktop-shell/island"
+hypr_root="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/hypr"
+hypr_socket="$(find "$hypr_root" -mindepth 2 -maxdepth 2 -name .socket.sock -type s -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -n1 | cut -d' ' -f2-)"
+if [[ -n "$hypr_socket" ]]; then
+    export HYPRLAND_INSTANCE_SIGNATURE="$(basename "$(dirname "$hypr_socket")")"
+fi
+active_monitor="$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused == true) | .name' | head -n1 || true)"
+active_monitor="${active_monitor:-all}"
+
+toggle() {
+    local result
+    result="$(quickshell ipc --any-display --path "$config_path" call soloist toggle "$active_monitor" 2>&1)" || return 1
+    [[ "$result" != *"No running instances"* ]] || return 1
+    [[ "$result" != *"Dead instances"* ]] || return 1
+    printf '%s\n' "Soloist drawer: $result"
+}
+
+if toggle; then
+    exit 0
+fi
+
+"${XDG_BIN_HOME:-$HOME/.local/bin}/desktop-island" >/dev/null 2>&1 &
+for _ in {1..30}; do
+    sleep 0.1
+    if toggle; then
+        exit 0
+    fi
+done
+
+printf '%s\n' "media-center: Quickshell did not become ready" >&2
+exit 1

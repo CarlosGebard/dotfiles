@@ -1,0 +1,13 @@
+[Unit]
+Description=Soloist local Spotify Connect player for the island
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/dotfiles/bin/soloist-daemon
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

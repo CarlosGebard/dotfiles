@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+token_file="$runtime_dir/spotify-island-token.json"
+data_dir="$HOME/dotfiles/experiments/soloist-qml/.soloist/live-data"
+
+printf 'Quickshell: '
+quickshell list --all 2>/dev/null | sed -n '1p' || true
+printf 'Soloist endpoint: '
+if [[ -r "$data_dir/ws.addr" && -r "$data_dir/ws.port" ]]; then
+    printf '%s:%s\n' "$(<"$data_dir/ws.addr")" "$(<"$data_dir/ws.port")"
+else
+    printf 'missing\n'
+fi
+printf 'Token file: '
+if [[ -r "$token_file" ]] && jq -e '.access_token | type == "string" and length > 0' "$token_file" >/dev/null; then
+    echo available
+    code="$(curl -sS -o /tmp/soloist-island-diagnose.json -w '%{http_code}' -G -H "Authorization: Bearer $(jq -r .access_token "$token_file")" --data-urlencode 'q=radiohead' --data-urlencode type=track --data-urlencode limit=1 https://api.spotify.com/v1/search)"
+    printf 'Spotify search HTTP: %s\n' "$code"
+    jq -r 'if .error then "Spotify error: " + .error.message else "Spotify search: ok" end' /tmp/soloist-island-diagnose.json
+else
+    echo missing
+fi

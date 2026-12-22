@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 MAC = re.compile(r"^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$")
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
 def run(args, timeout=15):
@@ -23,7 +24,7 @@ def powered():
 
 def device_lines(args):
     try:
-        return run(args).stdout.splitlines()
+        return [ANSI_ESCAPE.sub("", line) for line in run(args).stdout.splitlines()]
     except Exception:
         return []
 
@@ -60,9 +61,13 @@ def status():
     return {"powered": powered(), "devices": devices() if powered() else []}
 
 
-def action(args):
+def summary():
+    return {"powered": powered()}
+
+
+def action(args, timeout=15):
     try:
-        result = run(args)
+        result = run(args, timeout=timeout)
         return {"status": "ok" if result.returncode == 0 else "error", "message": result.stderr.strip() or result.stdout.strip()}
     except Exception as error:
         return {"status": "error", "message": str(error)}
@@ -72,10 +77,14 @@ def main():
     command = sys.argv[1] if len(sys.argv) > 1 else "status"
     if command == "status":
         print(json.dumps(status()))
+    elif command == "summary":
+        print(json.dumps(summary()))
     elif command == "power" and len(sys.argv) > 2:
         print(json.dumps(action(["bluetoothctl", "power", sys.argv[2]])))
     elif command == "scan":
-        print(json.dumps(action(["bluetoothctl", "scan", "on"])))
+        # BlueZ associates discovery with the bluetoothctl client. Keep that
+        # client alive briefly so nearby devices can actually be reported.
+        print(json.dumps(action(["bluetoothctl", "--timeout", "15", "scan", "on"], timeout=20)))
     elif command == "stop-scan":
         print(json.dumps(action(["bluetoothctl", "scan", "off"])))
     elif command in ("connect", "disconnect") and len(sys.argv) > 2 and MAC.match(sys.argv[2]):

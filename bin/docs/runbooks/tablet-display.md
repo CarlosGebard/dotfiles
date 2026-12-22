@@ -21,7 +21,7 @@ Al activarse:
 - conserva los workspaces `1` a `3` en el monitor fisico;
 - desactiva `eDP-1`, la pantalla interna del notebook;
 - inicia WayVNC en `127.0.0.1:5900` y crea el tunel `adb reverse`;
-- ubica la salida virtual arriba de `DP-2`, por lo que mover el cursor a la
+- ubica la salida virtual arriba del monitor fisico activo, por lo que mover el cursor a la
   derecha no lo envia a otra pantalla.
 
 En AVNC, conectar a `127.0.0.1`, puerto `5900`, sin usuario ni contrasena.

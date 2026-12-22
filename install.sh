@@ -98,13 +98,18 @@ main() {
 
   # 1) ~/.config apps (symlinks por carpeta)
   mkdir -p "$HOME/.config"
-  for app in cava fastfetch hypr quickshell waybar rofi kitty wireplumber yazi; do
+  for app in cava fastfetch hypr mpd quickshell waybar rofi kitty wireplumber yazi; do
     if [[ -d "$DOT/.config/$app" ]]; then
       link_dir "$DOT/.config/$app" "$HOME/.config/$app"
     else
       say "  ! omitido (no existe): $DOT/.config/$app"
     fi
   done
+
+  # 1b) User units: preserve other local systemd configuration.
+  if [[ -f "$DOT/.config/systemd/user/spotify-token-daemon.service" ]]; then
+    link_file "$DOT/.config/systemd/user/spotify-token-daemon.service" "$HOME/.config/systemd/user/spotify-token-daemon.service"
+  fi
 
   # 2) ~/.local/bin -> ~/dotfiles/bin (un solo symlink)
   if [[ -d "$DOT/bin" ]]; then

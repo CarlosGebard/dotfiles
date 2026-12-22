@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+config_path="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/desktop-shell/wallpaper-manager"
+log_file="${XDG_RUNTIME_DIR:-/tmp}/desktop-wallpaper.log"
+active_monitor="$(hyprctl -j monitors 2>/dev/null | jq -r '.[] | select(.focused == true) | .name' | head -n1 || true)"
+active_monitor="${active_monitor:-all}"
+
+toggle() {
+    local result
+    result="$(quickshell ipc --any-display --path "$config_path" call wallpaper-manager toggle "$active_monitor" 2>&1)" || return 1
+    [[ "$result" != *"No running instances"* && "$result" != *"Dead instances"* && "$result" != *"ERROR quickshell.ipc"* ]] || return 1
+    [[ "$result" != "unavailable" ]] || return 1
+    printf '%s\n' "Wallpaper Manager: $result"
+}
+
+if toggle; then exit 0; fi
+quickshell kill --any-display --path "$config_path" >/dev/null 2>&1 || true
+quickshell --no-duplicate --path "$config_path" >>"$log_file" 2>&1 &
+for _ in {1..30}; do
+    sleep 0.1
+    if toggle; then exit 0; fi
+done
+printf '%s\n' "desktop-wallpaper: Quickshell did not become ready" >&2
+tail -n 80 "$log_file" >&2 || true
+exit 1

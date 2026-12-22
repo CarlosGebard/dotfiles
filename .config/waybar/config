@@ -7,7 +7,7 @@
 
 	"modules-left": ["custom/launcher","cpu","memory","disk"],
 	"modules-center": ["hyprland/workspaces"],
-	"modules-right": ["battery","custom/island","custom/habit_timer","clock","custom/power"],
+	"modules-right": ["battery","custom/habit_timer","clock","custom/power"],
     "hyprland/workspaces": {
 	    "disable-scroll": true,
         "on-click": "activate",
@@ -92,20 +92,14 @@
         "on-click": "rofi -show drun",
         "on-click-right": "killall rofi"
     },
-    "custom/island": {
-        "format": "󰍹",
-        "tooltip": true,
-        "tooltip-format": "Dynamic Island",
-        "on-click": "~/.local/bin/toggle-island"
-    },
     "custom/habit_timer": {
-        "exec": "zsh -lc 'output=\"$(UV_CACHE_DIR=/tmp/victus-uv-cache /home/carlos/.local/share/mise/installs/uv/latest/uv-x86_64-unknown-linux-musl/uv run --directory /home/carlos/Documents/01-Proyects/personal-os --no-sync habit status 2>/dev/null)\"; if [[ \"$output\" == Active:* ]]; then habit_name=\"${output#Active: }\"; habit_name=\"${habit_name%% since *}\"; today=\"$(UV_CACHE_DIR=/tmp/victus-uv-cache /home/carlos/.local/share/mise/installs/uv/latest/uv-x86_64-unknown-linux-musl/uv run --directory /home/carlos/Documents/01-Proyects/personal-os --no-sync habit today \"$habit_name\" 2>/dev/null)\"; duration=\"${today##* }\"; printf \"{\\\"text\\\":\\\"󱎫 %s\\\",\\\"tooltip\\\":\\\"Tiempo de hoy: %s — %s\\\",\\\"class\\\":\\\"active\\\"}\\n\" \"$duration\" \"$habit_name\" \"$duration\"; else today=\"$(UV_CACHE_DIR=/tmp/victus-uv-cache /home/carlos/.local/share/mise/installs/uv/latest/uv-x86_64-unknown-linux-musl/uv run --directory /home/carlos/Documents/01-Proyects/personal-os --no-sync habit today work 2>/dev/null)\"; duration=\"${today##* }\"; printf \"{\\\"text\\\":\\\"󱎪 %s\\\",\\\"tooltip\\\":\\\"Tiempo de hoy: work — %s (pausado)\\\",\\\"class\\\":\\\"inactive\\\"}\\n\" \"$duration\" \"$duration\"; fi'",
+        "exec": "zsh -lc 'output=\"$(UV_CACHE_DIR=/tmp/victus-uv-cache /home/carlos/.local/share/mise/installs/uv/latest/uv-x86_64-unknown-linux-musl/uv run --directory /home/carlos/Documents/01-Proyects/personal-os --no-sync habit status 2>/dev/null)\"; if [[ \"$output\" == \"Active: work since \"* ]]; then printf \"{\\\"text\\\":\\\"●\\\",\\\"class\\\":\\\"active\\\"}\\n\"; else printf \"{\\\"text\\\":\\\" \\\",\\\"class\\\":\\\"inactive\\\"}\\n\"; fi'",
         "return-type": "json",
         "interval": 1
     },
     "custom/power":{
         "format": "⏻",
-        "on-click": "wlogout --layout ~/.config/wlogout/layout --css ~/.config/wlogout/style.css --buttons-per-row 4"
+        "on-click": "~/.local/bin/desktop-logout"
     },
     "custom/updates":{
         "format": "{} Update(s)",
