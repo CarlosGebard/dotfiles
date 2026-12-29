@@ -1422,6 +1422,7 @@ ShellRoot {
             property bool open: false
             property bool compact: false
             property bool theater: false
+            property bool settingsOpen: false
 
             function dismiss() {
                 open = false
@@ -1489,14 +1490,14 @@ ShellRoot {
 
             Rectangle {
                 id: drawer
-                readonly property real islandClearance: parent.width / 2 + 324
+                readonly property real islandClearance: parent.width / 2 + 280
                 readonly property real maxDrawerWidth: Math.max(320, parent.width - islandClearance - 20)
                 readonly property int waybarClearance: 58
-                width: soloistDrawer.compact ? Math.min(360, maxDrawerWidth) : Math.min(640, maxDrawerWidth)
-                height: soloistDrawer.compact ? 112 : parent.height - y - waybarClearance
+                width: soloistDrawer.compact ? Math.min(432, maxDrawerWidth) : Math.min(720, maxDrawerWidth)
+                height: soloistDrawer.compact ? 134 : parent.height - y - waybarClearance
                 x: soloistDrawer.open ? parent.width - width - 20 : parent.width + 20
                 y: soloistDrawer.compact ? 18 : 12
-                radius: 32
+                radius: 38
                 color: root.base
                 opacity: 0.95
                 scale: soloistDrawer.compact ? 0.96 : 1
@@ -1512,19 +1513,18 @@ ShellRoot {
                 Behavior on scale { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
                 ColumnLayout {
-                    visible: !soloistDrawer.theater
+                    visible: !soloistDrawer.theater && !soloistDrawer.settingsOpen
                     opacity: soloistDrawer.compact ? 0 : 1
                     anchors.fill: parent
                     anchors.leftMargin: 28
                     anchors.rightMargin: 28
-                    anchors.topMargin: 140
+                    anchors.topMargin: 170
                     anchors.bottomMargin: 64
                     spacing: 14
                     Behavior on opacity { NumberAnimation { duration: 130; easing.type: Easing.OutCubic } }
                     RowLayout {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 28
-                        Text { text: "Música"; color: root.foreground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; font.weight: Font.DemiBold }
                         Item { Layout.fillWidth: true }
                         Text { text: root.musicSource === "local" ? "LOCAL" : "SPOTIFY"; color: root.mutedForeground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; font.weight: Font.DemiBold }
                         Button {
@@ -1548,32 +1548,6 @@ ShellRoot {
                                 radius: 14
                                 color: root.surface
                                 border.width: playLikedButton.hovered ? 1 : 0
-                                border.color: root.mutedForeground
-                            }
-                        }
-                        Button {
-                            id: spotifyAuthButton
-                            visible: root.musicSource === "spotify"
-                            enabled: !root.spotifyReconnecting
-                            Layout.preferredHeight: 28
-                            leftPadding: 12
-                            rightPadding: 12
-                            text: root.spotifyReconnecting ? "Autenticando…" : (root.spotifyReconnectNeeded || root.soloistLoginFailed ? "Reconectar Spotify" : "Autenticar Spotify")
-                            onClicked: root.reconnectSpotify()
-                            contentItem: Text {
-                                text: spotifyAuthButton.text
-                                color: (root.spotifyReconnectNeeded || root.soloistLoginFailed) && spotifyAuthButton.enabled ? root.accentForeground : root.foreground
-                                opacity: spotifyAuthButton.enabled ? 1 : 0.65
-                                font.family: "JetBrainsMono Nerd Font"
-                                font.pixelSize: 10
-                                font.weight: Font.DemiBold
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-                            background: Rectangle {
-                                radius: 14
-                                color: (root.spotifyReconnectNeeded || root.soloistLoginFailed) && spotifyAuthButton.enabled ? root.accent : root.surface
-                                border.width: spotifyAuthButton.hovered ? 1 : 0
                                 border.color: root.mutedForeground
                             }
                         }
@@ -1770,11 +1744,11 @@ ShellRoot {
                     ListView {
                         id: libraryList
                         visible: (root.musicSource === "local" && root.soloistTab === 1) || (root.soloistTab !== 3 && root.soloistTab !== 4)
-                        Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 4
+                        Layout.fillWidth: true; Layout.fillHeight: true; clip: true; spacing: 6
                         model: root.musicSource === "local" && root.soloistTab === 1 ? (root.localFolderPath === "" && !root.localSearchActive ? root.localFolders : root.localItems) : (root.soloistTab === 0 ? root.spotifySearchResults : (root.soloistTab === 1 ? (root.selectedPlaylistUri === "" ? root.spotifyPlaylists : root.spotifyPlaylistTracks) : (root.soloistTab === 2 ? root.soloistQueue : (root.soloistTab === 5 ? root.spotifyLikedTracks : []))))
                         delegate: Rectangle {
                             required property var modelData
-                            width: ListView.view.width; height: 70; radius: 12; color: root.surface
+                            width: ListView.view.width; height: 88; radius: 14; color: root.surface
                             property string artworkUrl: root.musicSource === "local" && root.soloistTab === 1
                                 ? String(modelData.art || "")
                                 : (modelData.art || ((modelData.images || [])[0] || {}).url || (((modelData.album || {}).images || [])[0] || {}).url || ((((modelData.item || {}).album || {}).images || [])[0] || {}).url || (((((modelData.item || {}).decorations || {}).visual_identity || {}).cover || []).slice(-1)[0] || {}).url || "")
@@ -1786,7 +1760,7 @@ ShellRoot {
                             }
                             Rectangle {
                                 anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 8
-                                width: 54; height: 54; radius: 8; clip: true; color: root.background
+                                width: 64; height: 64; radius: 10; clip: true; color: root.background
                                 Image {
                                     anchors.fill: parent
                                     source: parent.parent.artworkUrl
@@ -1798,7 +1772,7 @@ ShellRoot {
                             }
                             Column {
                                 anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                                anchors.leftMargin: 74; anchors.rightMargin: rowActions.visible ? rowActions.width + 18 : 10
+                                anchors.leftMargin: 84; anchors.rightMargin: rowActions.visible ? rowActions.width + 18 : 10
                                 spacing: 3
                                 Text { width: parent.width; text: modelData.title || modelData.name || (modelData.item || {}).name || ((modelData.decorations || {}).identity || {}).name || ((((modelData.item || {}).decorations || {}).identity || {}).name || "Sin título"); color: root.foreground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
                                 Text { visible: text !== ""; width: parent.width; text: parent.parent.artistName; color: root.mutedForeground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; elide: Text.ElideRight }
@@ -1848,7 +1822,7 @@ ShellRoot {
                         WheelHandler {
                             onWheel: event => {
                                 const delta = event.pixelDelta.y !== 0 ? event.pixelDelta.y : event.angleDelta.y
-                                libraryList.contentY = Math.max(0, Math.min(libraryList.contentHeight - libraryList.height, libraryList.contentY - delta * 0.85))
+                                libraryList.contentY = Math.max(0, Math.min(libraryList.contentHeight - libraryList.height, libraryList.contentY - delta * 1.5))
                             }
                         }
                     }
@@ -1860,8 +1834,8 @@ ShellRoot {
                     anchors.right: parent.right
                     anchors.margins: soloistDrawer.compact ? 0 : 28
                     y: soloistDrawer.compact ? 0 : 28
-                    height: soloistDrawer.compact ? parent.height : 96
-                    radius: soloistDrawer.compact ? drawer.radius : 18
+                    height: soloistDrawer.compact ? parent.height : 140
+                    radius: soloistDrawer.compact ? drawer.radius : 24
                     color: root.surface
                     clip: true
                     z: 4
@@ -1881,11 +1855,11 @@ ShellRoot {
                     Image {
                         id: dockCover
                         anchors.left: parent.left
-                        anchors.leftMargin: 16
+                        anchors.leftMargin: 22
                         anchors.top: parent.top
-                        anchors.topMargin: 16
-                        width: 64
-                        height: 64
+                        anchors.topMargin: 22
+                        width: 88
+                        height: 88
                         source: root.playerArtUrl
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
@@ -1893,43 +1867,43 @@ ShellRoot {
                     Rectangle {
                         anchors.fill: dockCover
                         visible: dockCover.status !== Image.Ready
-                        radius: 12
+                        radius: 16
                         color: root.surfaceHover
-                        Text { anchors.centerIn: parent; text: "󰎆"; color: root.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18 }
+                        Text { anchors.centerIn: parent; text: "󰎆"; color: root.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 22 }
                     }
                     Column {
                         anchors.left: dockCover.right
-                        anchors.leftMargin: 14
+                        anchors.leftMargin: 20
                         anchors.right: dockCompact.left
-                        anchors.rightMargin: 10
+                        anchors.rightMargin: 14
                         anchors.verticalCenter: dockCover.verticalCenter
-                        spacing: 4
-                        Text { width: parent.width; text: root.playerTitle; color: root.foreground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; font.weight: Font.DemiBold; elide: Text.ElideRight }
-                        Text { width: parent.width; text: root.playerArtist; color: root.mutedForeground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11; elide: Text.ElideRight }
+                        spacing: 6
+                        Text { width: parent.width; text: root.playerTitle; color: root.foreground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                        Text { width: parent.width; text: root.playerArtist; color: root.mutedForeground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; elide: Text.ElideRight }
                     }
                     Rectangle {
                         id: dockPlay
                         anchors.right: dockNext.left
-                        anchors.rightMargin: 7
+                        anchors.rightMargin: 10
                         anchors.verticalCenter: dockCover.verticalCenter
-                        width: 44
-                        height: 44
-                        radius: 22
+                        width: 58
+                        height: 58
+                        radius: 29
                         color: root.accent
                         scale: dockPlayHover.pressed ? 0.93 : (dockPlayHover.containsMouse ? 1.08 : 1)
                         Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                        Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: root.playerPlaying ? 0 : 2; text: root.playerPlaying ? "󰏤" : "󰐊"; color: root.accentForeground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 17 }
+                        Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: root.playerPlaying ? 0 : 2; text: root.playerPlaying ? "󰏤" : "󰐊"; color: root.accentForeground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 24 }
                         MouseArea { id: dockPlayHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.playerControl("toggle") }
                     }
                     Text {
                         id: dockPrevious
                         anchors.right: dockPlay.left
-                        anchors.rightMargin: 8
+                        anchors.rightMargin: 12
                         anchors.verticalCenter: dockCover.verticalCenter
                         text: "󰒮"
                         color: root.mutedForeground
                         font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 18
+                        font.pixelSize: 24
                         scale: dockPreviousHover.pressed ? 0.9 : (dockPreviousHover.containsMouse ? 1.14 : 1)
                         Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                         MouseArea { id: dockPreviousHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.playerControl("prev") }
@@ -1937,12 +1911,12 @@ ShellRoot {
                     Text {
                         id: dockNext
                         anchors.right: parent.right
-                        anchors.rightMargin: 10
+                        anchors.rightMargin: 14
                         anchors.verticalCenter: dockCover.verticalCenter
                         text: "󰒭"
                         color: root.mutedForeground
                         font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 18
+                        font.pixelSize: 24
                         scale: dockNextHover.pressed ? 0.9 : (dockNextHover.containsMouse ? 1.14 : 1)
                         Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                         MouseArea { id: dockNextHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.playerControl("next") }
@@ -1950,12 +1924,12 @@ ShellRoot {
                     Text {
                         id: dockShuffle
                         anchors.right: dockLike.left
-                        anchors.rightMargin: 9
+                        anchors.rightMargin: 13
                         anchors.verticalCenter: dockCover.verticalCenter
                         text: "󰒝"
                         color: root.soloistShuffle ? root.accent : root.mutedForeground
                         font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 16
+                        font.pixelSize: 19
                         scale: dockShuffleHover.pressed ? 0.9 : (dockShuffleHover.containsMouse ? 1.14 : 1)
                         Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                         MouseArea { id: dockShuffleHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.toggleShuffle() }
@@ -1963,12 +1937,12 @@ ShellRoot {
                     Text {
                         id: dockCompact
                         anchors.right: dockShuffle.left
-                        anchors.rightMargin: 9
+                        anchors.rightMargin: 13
                         anchors.verticalCenter: dockCover.verticalCenter
                         text: soloistDrawer.compact ? "󰍜" : "󰍛"
                         color: root.mutedForeground
                         font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 16
+                        font.pixelSize: 19
                         scale: dockCompactHover.pressed ? 0.9 : (dockCompactHover.containsMouse ? 1.14 : 1)
                         Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                         MouseArea {
@@ -1989,12 +1963,12 @@ ShellRoot {
                         id: dockLike
                         visible: root.playbackSource === "spotify"
                         anchors.right: dockPrevious.left
-                        anchors.rightMargin: 10
+                        anchors.rightMargin: 14
                         anchors.verticalCenter: dockCover.verticalCenter
                         text: root.isLiked(root.soloistCurrentUri) ? "󰋑" : "󰋕"
                         color: root.isLiked(root.soloistCurrentUri) ? root.accent : root.mutedForeground
                         font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 18
+                        font.pixelSize: 24
                         scale: dockLikeHover.pressed ? 0.9 : (dockLikeHover.containsMouse ? 1.14 : 1)
                         Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                         MouseArea { id: dockLikeHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.toggleLiked(root.soloistCurrentUri) }
@@ -2003,10 +1977,11 @@ ShellRoot {
                         id: spectrumStrip
                         visible: root.cavaSpectrum.length > 1
                         anchors.left: dockCover.right
-                        anchors.leftMargin: 14
-                        anchors.right: dockNext.right
+                        anchors.leftMargin: 20
+                        anchors.right: dockCompact.left
+                        anchors.rightMargin: 12
                         anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 8
+                        anchors.bottomMargin: 32
                         height: 18
                         z: 1
                         Repeater {
@@ -2014,14 +1989,62 @@ ShellRoot {
                             delegate: Rectangle {
                                 required property int index
                                 required property var modelData
-                                width: Math.max(2, (spectrumStrip.width - Math.max(0, root.cavaSpectrum.length - 1) * 2) / Math.max(1, root.cavaSpectrum.length))
-                                height: 3 + Number(modelData) * 15
-                                x: index * (width + 2)
+                                width: Math.max(2, (spectrumStrip.width - Math.max(0, root.cavaSpectrum.length - 1) * 2.4) / Math.max(1, root.cavaSpectrum.length))
+                                height: 4 + Number(modelData) * 14
+                                x: index * (width + 2.4)
                                 anchors.bottom: parent.bottom
-                                radius: 2
+                                radius: 2.4
                                 color: root.accent
                                 opacity: 0.78
                                 Behavior on height { NumberAnimation { duration: 55; easing.type: Easing.OutCubic } }
+                            }
+                        }
+                    }
+                    Item {
+                        id: dockProgress
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 19
+                        anchors.rightMargin: 19
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 5
+                        height: 14
+                        z: 3
+                        readonly property real progress: root.playerDurationMs > 0
+                            ? Math.max(0, Math.min(1, (root.theaterSeeking ? root.theaterSeekPositionMs : root.playerPositionMs) / root.playerDurationMs))
+                            : 0
+                        function seekAt(x) {
+                            if (root.playerDurationMs <= 0)
+                                return
+                            root.theaterSeekPositionMs = Math.round(Math.max(0, Math.min(1, x / width)) * root.playerDurationMs)
+                        }
+                        Rectangle {
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: 4
+                            radius: 2
+                            color: "#45ffffff"
+                            Rectangle { width: parent.width * dockProgress.progress; height: parent.height; radius: parent.radius; color: root.accent }
+                        }
+                        Rectangle {
+                            x: Math.max(0, Math.min(parent.width - width, parent.width * dockProgress.progress - width / 2))
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 9
+                            height: 9
+                            radius: 5
+                            color: root.foreground
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onPressed: mouse => { root.theaterSeeking = true; dockProgress.seekAt(mouse.x) }
+                            onPositionChanged: mouse => { if (pressed) dockProgress.seekAt(mouse.x) }
+                            onReleased: {
+                                root.applyOptimisticSeek(root.theaterSeekPositionMs)
+                                root.playerControl("seek", root.theaterSeekPositionMs)
+                                root.theaterSeeking = false
                             }
                         }
                     }
@@ -2032,13 +2055,13 @@ ShellRoot {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     anchors.bottomMargin: 14
-                    spacing: 30
+                    spacing: 12
                     z: 5
                     Repeater {
                         model: [["󰋁", 4], ["", 1], ["󰋑", 5]]
                         delegate: Rectangle {
                             required property var modelData
-                            width: 60
+                            width: 48
                             height: 48
                             radius: 16
                             property int tab: modelData[1]
@@ -2057,6 +2080,7 @@ ShellRoot {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 onClicked: {
+                                    soloistDrawer.settingsOpen = false
                                     root.soloistTab = parent.tab
                                     if (parent.tab === 1) {
                                         if (root.musicSource === "local") root.openLocalLibrary()
@@ -2078,6 +2102,90 @@ ShellRoot {
                             }
                         }
                     }
+                }
+                Rectangle {
+                    id: settingsNavButton
+                    visible: !soloistDrawer.theater && !soloistDrawer.compact
+                    anchors.right: parent.right
+                    anchors.rightMargin: 28
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 14
+                    width: 38
+                    height: 38
+                    radius: 13
+                    color: soloistDrawer.settingsOpen ? root.accent : root.surface
+                    z: 5
+                    Text {
+                        anchors.centerIn: parent
+                        text: "󰒓"
+                        color: soloistDrawer.settingsOpen ? root.accentForeground : root.mutedForeground
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 20
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: soloistDrawer.settingsOpen = !soloistDrawer.settingsOpen
+                    }
+                }
+                ColumnLayout {
+                    visible: !soloistDrawer.theater && soloistDrawer.settingsOpen
+                    anchors.fill: parent
+                    anchors.leftMargin: 28
+                    anchors.rightMargin: 28
+                    anchors.topMargin: 170
+                    anchors.bottomMargin: 64
+                    spacing: 18
+                    Text {
+                        Layout.fillWidth: true
+                        text: "Configuración"
+                        color: root.foreground
+                        font.family: "JetBrainsMono Nerd Font"
+                        font.pixelSize: 18
+                        font.weight: Font.DemiBold
+                    }
+                    Button {
+                        id: spotifyAuthButton
+                        Layout.alignment: Qt.AlignLeft
+                        enabled: !root.spotifyReconnecting
+                        text: root.spotifyReconnecting ? "Autenticando…" : (root.spotifyReconnectNeeded || root.soloistLoginFailed ? "Reconectar Spotify" : "Autenticar Spotify")
+                        onClicked: root.reconnectSpotify()
+                        contentItem: Text {
+                            text: spotifyAuthButton.text
+                            color: (root.spotifyReconnectNeeded || root.soloistLoginFailed) && spotifyAuthButton.enabled ? root.accentForeground : root.foreground
+                            opacity: spotifyAuthButton.enabled ? 1 : 0.65
+                            font.family: "JetBrainsMono Nerd Font"
+                            font.pixelSize: 11
+                            font.weight: Font.DemiBold
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                        background: Rectangle {
+                            radius: 14
+                            color: (root.spotifyReconnectNeeded || root.soloistLoginFailed) && spotifyAuthButton.enabled ? root.accent : root.surface
+                            border.width: spotifyAuthButton.hovered ? 1 : 0
+                            border.color: root.mutedForeground
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Text { text: root.muted ? "󰝟" : "󰕾"; color: root.muted ? root.mutedForeground : root.foreground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 18 }
+                        Text { text: "Volumen"; color: root.foreground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+                        Slider {
+                            id: settingsVolumeSlider
+                            Layout.fillWidth: true
+                            from: 0
+                            to: 100
+                            value: root.volume * 100
+                            onMoved: {
+                                root.volume = value / 100
+                                root.muted = false
+                                volumeApplyTimer.restart()
+                            }
+                        }
+                        Text { text: Math.round(root.volume * 100) + "%"; color: root.mutedForeground; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10 }
+                    }
+                    Item { Layout.fillHeight: true }
                 }
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
